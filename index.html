@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thiệp Sinh Nhật Vintage - Babi Thmuoi</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #fff8f0;
+  --vintage: #fce8d5;
+  --accent: #d67a7a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top left, #fff6f9, #ffe9e9 80%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  font-family: 'Dancing Script', cursive;
+}
+
+/* hearts background */
+canvas#heartsCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* envelope */
+.envelope {
+  position: relative;
+  width: 400px;
+  height: 260px;
+  background: var(--vintage);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 1s ease-in-out;
+}
+.envelope:hover {
+  transform: scale(1.02);
+}
+.envelope .flap {
+  position: absolute;
+  width: 100%;
+  height: 50%;
+  background: #fbd5b5;
+  top: 0;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform 1s ease-in-out;
+  box-shadow: inset 0 -2px 6px rgba(0,0,0,0.2);
+}
+.envelope .seal {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  background: #d67a7a;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px #fce8d5;
+}
+.envelope .string {
+  position: absolute;
+  width: 60px;
+  height: 2px;
+  background: #d67a7a;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(0deg);
+  transform-origin: center;
+  border-radius: 1px;
+  animation: swing 2.5s ease-in-out infinite;
+}
+@keyframes swing {
+  0%,100% { transform: translate(-50%, -50%) rotate(-5deg); }
+  50% { transform: translate(-50%, -50%) rotate(5deg); }
+}
+
+/* letter */
+.letter {
+  position: absolute;
+  width: 360px;
+  height: 230px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  opacity: 0;
+  transition: all 1s ease;
+  text-align: center;
+  padding: 20px;
+  background-image: radial-gradient(circle at top left, #fffdf8, #fef1e7);
+  border: 1px solid #f1e0cc;
+}
+.letter.open {
+  opacity: 1;
+  transform: translate(-50%, -60%) scale(1);
+}
+.letter h1 {
+  color: var(--accent);
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+.letter p {
+  font-size: 18px;
+  color: #5b3d35;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* open animation */
+.opening {
+  animation: flyUp 1.5s ease forwards;
+}
+@keyframes flyUp {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-80px) scale(1.05); }
+  100% { transform: translateY(-100px) scale(1); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="heartsCanvas"></canvas>
+
+<div class="envelope" id="envelope">
+  <div class="flap" id="flap"></div>
+  <div class="seal"></div>
+  <div class="string"></div>
+</div>
+
+<div class="letter" id="letter">
+  <h1>Chúc mừng sinh nhật, babi Thmuoi!</h1>
+  <p>Chúc mừng sinh nhật babi Thmuoi nhé =)))  
+
+Năm nay xin slot chúc cuối để nhường slot đầu cho các azai khác on top thoi hẹ hẹ :3  
+
+Btw mong em luôn có những ngày bình yên và hạnh phúc bên bb và người thân(thương) nha! ^^</p>
+</div>
+
+<div id="yt-player" style="display:none"></div>
+
+<script>
+/* Hearts Falling */
+const canvas = document.getElementById('heartsCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+window.addEventListener('resize', ()=>{
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+});
+function rand(min,max){return Math.random()*(max-min)+min;}
+const hearts=[];
+function createHeart(){
+  return {
+    x: rand(0, innerWidth),
+    y: rand(-50, -10),
+    size: rand(8,18),
+    color: ['#ffadc6','#ff8da1','#ffb8d1','#ffcdd8'][Math.floor(rand(0,4))],
+    speed: rand(0.3, 0.9),
+    sway: rand(0.5,1.5),
+  };
+}
+for(let i=0;i<60;i++) hearts.push(createHeart());
+function drawHeart(x,y,s,color){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.bezierCurveTo(s/2,-s/2, s, s/3, 0, s);
+  ctx.bezierCurveTo(-s, s/3, -s/2,-s/2, 0,0);
+  ctx.fillStyle=color;
+  ctx.fill();
+  ctx.restore();
+}
+function animateHearts(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  hearts.forEach(h=>{
+    h.y+=h.speed;
+    h.x+=Math.sin(h.y*h.sway/50)*0.5;
+    drawHeart(h.x,h.y,h.size,h.color);
+    if(h.y>canvas.height+10){
+      h.y=rand(-20,-5);
+      h.x=rand(0,canvas.width);
+    }
+  });
+  requestAnimationFrame(animateHearts);
+}
+animateHearts();
+
+/* Envelope Click */
+const envelope = document.getElementById('envelope');
+const letter = document.getElementById('letter');
+let opened=false;
+
+envelope.addEventListener('click', ()=>{
+  if(opened) return;
+  opened=true;
+  envelope.classList.add('opening');
+  setTimeout(()=>{
+    letter.classList.add('open');
+    playSong();
+    fireworkBurst();
+  }, 1500);
+});
+
+/* Firework hearts burst */
+function fireworkBurst(){
+  for(let i=0;i<20;i++){
+    setTimeout(()=>{
+      for(let j=0;j<80;j++){
+        hearts.push({
+          x: innerWidth/2,
+          y: innerHeight/2,
+          size: rand(2,5),
